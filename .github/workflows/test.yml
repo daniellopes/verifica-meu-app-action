@@ -1,0 +1,38 @@
+name: Teste
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: node test/server.mjs & sleep 2
+
+      - name: Nota acima do mínimo
+        id: acima
+        uses: ./
+        with: { url: 'https://example.com', min-score: 70, api-key: chave-de-teste, api-url: 'http://localhost:8787' }
+
+      - name: Nota abaixo do mínimo
+        id: abaixo
+        continue-on-error: true
+        uses: ./
+        with: { url: 'https://example.com', api-key: chave-de-teste, api-url: 'http://localhost:8787' }
+
+      - name: Chave errada
+        id: chave
+        continue-on-error: true
+        uses: ./
+        with: { url: 'https://example.com', api-key: outra-chave, api-url: 'http://localhost:8787' }
+
+      - name: Conferir
+        env:
+          RESULTADO: ${{ steps.acima.outcome }} ${{ steps.acima.outputs.score }} ${{ steps.abaixo.outcome }} ${{ steps.chave.outcome }}
+        run: test "$RESULTADO" = "success 72 failure failure"

@@ -1,0 +1,32 @@
+name: Verifica Meu App
+description: Analisa um site, API ou webhook e interrompe o fluxo se a nota ficar abaixo do mínimo.
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  url:
+    description: Endereço público a analisar.
+    required: true
+  api-key:
+    description: Chave de API. Guarde em um secret do repositório.
+    required: true
+  target-type:
+    description: SITE, API ou WEBHOOK.
+    default: SITE
+  min-score:
+    description: Nota mínima, de 0 a 100.
+    default: '80'
+  timeout-seconds:
+    description: Tempo máximo de espera pelo resultado.
+    default: '180'
+  api-url:
+    description: Endereço do serviço. Só mude para testes.
+    default: https://www.verificameuapp.com.br
+outputs:
+  score:
+    description: Nota da análise.
+  report-url:
+    description: Endereço do relatório completo.
+runs:
+  using: node24
+  main: index.mjs
